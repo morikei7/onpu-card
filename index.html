@@ -217,7 +217,7 @@ function drawStaff(clef, d, opt = {}){
   s.appendChild(svgEl('line', { x1: 8, x2: 8, y1: TOP, y2: BOTTOM, stroke: '#333', 'stroke-width': 1.6 }));
   // 音部記号
   if (clef === 'treble') s.appendChild(svgEl('text', { x: 14, y: yOf(2) + 0, 'font-size': 4 * G * 1.0, 'font-family': 'Noto Music, serif', fill: '#222', class: 'clef' }, c.glyph));
-  else s.appendChild(svgEl('text', { x: 16, y: yOf(2), 'font-size': 4 * G * 1.0, 'font-family': 'Noto Music, serif', fill: '#222', class: 'clef' }, c.glyph));
+  else s.appendChild(svgEl('text', { x: 16, y: yOf(2) + G / 2, 'font-size': 4 * G * 1.0, 'font-family': 'Noto Music, serif', fill: '#222', class: 'clef' }, c.glyph));
   // ヒント:目じるしの線
   if (opt.hint){
     const mp = c.mark.d - c.base, y = yOf(mp);
