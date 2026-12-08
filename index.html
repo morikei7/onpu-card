@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#7e57c2">
+<title>おんぷ カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&display=block" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f2ff; --panel:#fff; --ink:#222; --main:#7e57c2; --ok:#2e9d4a; --ng:#e04848; --hint:#ff9800;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","BIZ UDPGothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.app{width:100%;max-width:640px;padding:0 12px 16px;display:flex;flex-direction:column;gap:10px}
+header{width:100%;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+header h1{margin:0;font-size:22px;letter-spacing:.08em}
+#streakDays{font-size:15px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px}
+.seg{display:flex;background:#e8e0f8;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:transparent;font:inherit;font-size:15px;padding:8px 4px;border-radius:9px;cursor:pointer;color:#555}
+.seg button.on{background:#fff;color:var(--main);font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.settings{display:grid;grid-template-columns:1fr;gap:6px}
+.settings .lab{font-size:12px;color:#777;margin:0 0 -3px 4px}
+details.panel{background:var(--panel);border-radius:14px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+details summary{cursor:pointer;font-size:15px;color:#555;list-style:none}
+details summary::before{content:"⚙ "}
+details[open] summary{margin-bottom:8px}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:16px;min-height:28px;padding:0 4px}
+#combo{color:var(--hint);font-weight:bold}
+.card{background:var(--panel);border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.08);position:relative;overflow:hidden}
+.card svg{display:block;width:100%;height:auto}
+.card.ok{box-shadow:0 0 0 4px var(--ok)}
+.card.ng{box-shadow:0 0 0 4px var(--ng);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{min-height:56px;text-align:center;font-size:22px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.feedback .ok{color:var(--ok)} .feedback .ng{color:var(--ng)}
+.btn{border:none;font:inherit;font-weight:bold;cursor:pointer;border-radius:12px;padding:10px 18px;font-size:18px}
+.btn.main{background:var(--main);color:#fff}
+.btn.sub{background:#ece7f6;color:#444}
+.btn.hint{background:#fff3e0;color:#e65100}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.kb{position:relative;height:170px;display:flex;user-select:none;touch-action:manipulation}
+.wk{flex:1;background:#fff;border:2px solid #333;border-left-width:1px;border-right-width:1px;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-size:20px;font-weight:bold;color:#7e57c2;cursor:pointer;transition:background .1s}
+.wk:first-child{border-left-width:2px}.wk:last-child{border-right-width:2px}
+.wk:active{background:#eee}
+.wk.ok{background:#c8f2d2}.wk.ng{background:#ffd0d0}
+.wk.nolab span{visibility:hidden}
+.bk{position:absolute;top:0;width:9%;height:58%;background:#222;border-radius:0 0 6px 6px;pointer-events:none}
+.overlay{position:fixed;inset:0;background:rgba(40,20,80,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.dialog{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
+.dialog h2{margin:0 0 6px}
+.stars{font-size:52px;letter-spacing:6px;margin:6px 0}
+.stats{background:var(--panel);border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stats h3{margin:6px 0;font-size:16px}
+.srow{display:flex;align-items:center;gap:8px;font-size:15px;padding:3px 0}
+.srow .nm{width:8.5em}
+.srow .barw{flex:1;height:12px;background:#eee;border-radius:6px;overflow:hidden}
+.srow .bar{height:100%}
+.srow .pc{width:7.5em;white-space:nowrap;text-align:right;color:#666;font-size:13px}
+.hidden{display:none!important}
+.small{font-size:13px;color:#888;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>🎵 おんぷ カード</h1><span id="streakDays"></span></header>
+<div class="app">
+
+  <div class="seg" id="modeSeg">
+    <button data-v="practice" class="on">れんしゅう</button>
+    <button data-v="challenge">10もん</button>
+    <button data-v="weak">にがて</button>
+    <button data-v="stats">きろく</button>
+  </div>
+
+  <details class="panel" id="setPanel">
+    <summary>せってい</summary>
+    <div class="settings">
+      <div class="lab">きごう</div>
+      <div class="seg" id="clefSeg">
+        <button data-v="treble" class="on">ト音きごう</button>
+        <button data-v="bass">ヘ音きごう</button>
+        <button data-v="mix">まぜる</button>
+      </div>
+      <div class="lab">はんい</div>
+      <div class="seg" id="rangeSeg">
+        <button data-v="easy" class="on">やさしい(五線の中)</button>
+        <button data-v="normal">ふつう(上下の線も)</button>
+      </div>
+      <div class="lab">よみかた</div>
+      <div class="seg" id="nameSeg">
+        <button data-v="doremi" class="on">ドレミ</button>
+        <button data-v="abc">CDE</button>
+        <button data-v="iroha">ハニホ</button>
+      </div>
+      <div class="lab">けんばんの 名前 / おと</div>
+      <div class="seg" id="optSeg">
+        <button data-v="label" class="on">名前を 出す</button>
+        <button data-v="sound" class="on">おとを 出す</button>
+      </div>
+    </div>
+  </details>
+
+  <div id="playArea">
+    <div class="status"><span id="progress"></span><span id="combo"></span></div>
+    <div class="card" id="card"><svg id="staff" viewBox="0 0 320 200" role="img" aria-label="おんぷ"></svg></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="tools">
+      <button class="btn hint" id="hintBtn">💡 ヒント</button>
+      <button class="btn sub" id="replayBtn">🔊 きく</button>
+      <button class="btn main hidden" id="nextBtn">つぎへ ▶</button>
+    </div>
+    <div class="kb" id="kb"></div>
+  </div>
+
+  <div id="statsArea" class="hidden">
+    <div class="stats" id="statsBody"></div>
+    <div class="tools" style="margin-top:10px"><button class="btn sub" id="resetBtn">きろくを けす</button></div>
+  </div>
+  <p class="small">まちがえた おんぷは、つぎから 多めに 出てくるよ。</p>
+</div>
+
+<div class="overlay" id="result">
+  <div class="dialog">
+    <h2 id="resTitle">けっか</h2>
+    <div class="stars" id="resStars"></div>
+    <div id="resText" style="font-size:20px;line-height:1.7"></div>
+    <div class="tools" style="margin-top:14px">
+      <button class="btn main" id="againBtn">もういちど</button>
+      <button class="btn sub" id="closeBtn">とじる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 基本データ ===== */
+const $ = id => document.getElementById(id);
+const NAMES = {
+  doremi: ['ド','レ','ミ','ファ','ソ','ラ','シ'],
+  abc:    ['C','D','E','F','G','A','B'],
+  iroha:  ['ハ','ニ','ホ','ヘ','ト','イ','ロ'],
+};
+const ABC = NAMES.abc;
+const SEMI = [0,2,4,5,7,9,11];
+// d = オクターブ*7 + 音名(C=0) 例: C4 = 28
+const dOf = (letter, oct) => oct * 7 + letter;
+const letterOf = d => ((d % 7) + 7) % 7;
+const octOf = d => Math.floor(d / 7);
+const midiOf = d => 12 * (octOf(d) + 1) + SEMI[letterOf(d)];
+const CLEF = {
+  treble: { base: dOf(2,4), // 第1線 = E4
+            easy: [dOf(1,4), dOf(4,5)],   // D4〜G5
+            normal: [dOf(5,3), dOf(0,6)], // A3〜C6
+            glyph: '\u{1D11E}', jp: 'ト音きごう',
+            mark: { d: dOf(4,4), text: 'ト音きごうの うずまきの まん中は ソ(第2線)' } },
+  bass:   { base: dOf(4,2), // 第1線 = G2
+            easy: [dOf(3,2), dOf(6,3)],   // F2〜B3
+            normal: [dOf(0,2), dOf(2,4)], // C2〜E4
+            glyph: '\u{1D122}', jp: 'ヘ音きごう',
+            mark: { d: dOf(3,3), text: 'ヘ音きごうの 2つの 点の あいだは ファ(第4線)' } },
+};
+
+/* ===== 保存 ===== */
+const store = {
+  get(k, def){ try { const v = localStorage.getItem('onpu.' + k); return v === null ? def : JSON.parse(v); } catch(e){ return def; } },
+  set(k, v){ try { localStorage.setItem('onpu.' + k, JSON.stringify(v)); } catch(e){} },
+};
+const cfg = Object.assign({ clef: 'treble', range: 'easy', names: 'doremi', label: true, sound: true }, store.get('cfg', {}));
+let stats = store.get('stats', {}); // key: clef:d → {ok, ng, w}
+const key = (clef, d) => clef + ':' + d;
+const st = k => stats[k] || (stats[k] = { ok: 0, ng: 0, w: 1 });
+
+/* ===== 音 ===== */
+let actx = null;
+function audio(){
+  if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  if (actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function play(d){
+  if (!cfg.sound) return;
+  const ac = audio(); if (!ac) return;
+  const f = 440 * Math.pow(2, (midiOf(d) - 69) / 12), t = ac.currentTime;
+  const g = ac.createGain(); g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+  [[1, 'triangle', 1], [2, 'sine', 0.25], [3, 'sine', 0.08]].forEach(([m, type, v]) => {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = type; o.frequency.value = f * m; og.gain.value = v;
+    o.connect(og); og.connect(g); o.start(t); o.stop(t + 1.4);
+  });
+}
+
+/* ===== 五線 ===== */
+const G = 16, TOP = 62, BOTTOM = TOP + 4 * G, NX = 205;
+function svgEl(tag, attrs, text){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function nameOf(d, withOct){
+  const n = NAMES[cfg.names][letterOf(d)];
+  if (!withOct) return n;
+  if (d === dOf(0,4)) return n + '(まん中の ド)';
+  return n + '(' + ABC[letterOf(d)] + octOf(d) + ')';
+}
+function drawStaff(clef, d, opt = {}){
+  const s = $('staff'); s.innerHTML = '';
+  const c = CLEF[clef], pos = d - c.base, yOf = p => BOTTOM - p * G / 2;
+  if (cfg.clef === 'mix') s.appendChild(svgEl('text', { x: 160, y: 24, 'text-anchor': 'middle', 'font-size': 14, fill: '#888' }, c.jp));
+  for (let i = 0; i < 5; i++) s.appendChild(svgEl('line', { x1: 8, x2: 312, y1: TOP + i * G, y2: TOP + i * G, stroke: '#333', 'stroke-width': 1.6 }));
+  s.appendChild(svgEl('line', { x1: 8, x2: 8, y1: TOP, y2: BOTTOM, stroke: '#333', 'stroke-width': 1.6 }));
+  // 音部記号
+  if (clef === 'treble') s.appendChild(svgEl('text', { x: 14, y: yOf(2) + 0, 'font-size': 4 * G * 1.0, 'font-family': 'Noto Music, serif', fill: '#222', class: 'clef' }, c.glyph));
+  else s.appendChild(svgEl('text', { x: 16, y: yOf(2), 'font-size': 4 * G * 1.0, 'font-family': 'Noto Music, serif', fill: '#222', class: 'clef' }, c.glyph));
+  // ヒント:目じるしの線
+  if (opt.hint){
+    const mp = c.mark.d - c.base, y = yOf(mp);
+    s.appendChild(svgEl('line', { x1: 60, x2: 312, y1: y, y2: y, stroke: '#ff9800', 'stroke-width': 4, opacity: .8 }));
+    s.appendChild(svgEl('text', { x: 66, y: y - 5, 'font-size': 15, fill: '#e65100', 'font-weight': 'bold' }, NAMES[cfg.names][letterOf(c.mark.d)]));
+  }
+  // 加線
+  const led = p => s.appendChild(svgEl('line', { x1: NX - 17, x2: NX + 17, y1: yOf(p), y2: yOf(p), stroke: '#333', 'stroke-width': 1.6 }));
+  for (let p = -2; p >= pos; p -= 2) led(p);
+  for (let p = 10; p <= pos; p += 2) led(p);
+  // 音符
+  const y = yOf(pos), color = opt.state === 'ok' ? '#2e9d4a' : opt.state === 'ng' ? '#e04848' : '#111';
+  s.appendChild(svgEl('ellipse', { cx: NX, cy: y, rx: G * 0.66, ry: G * 0.46, transform: `rotate(-20 ${NX} ${y})`, fill: color }));
+  if (pos < 4) s.appendChild(svgEl('line', { x1: NX + G * 0.6, x2: NX + G * 0.6, y1: y - 2, y2: y - 3.5 * G, stroke: color, 'stroke-width': 1.8 }));
+  else s.appendChild(svgEl('line', { x1: NX - G * 0.6, x2: NX - G * 0.6, y1: y + 2, y2: y + 3.5 * G, stroke: color, 'stroke-width': 1.8 }));
+  // こたえ表示
+  if (opt.reveal){
+    s.appendChild(svgEl('text', { x: NX + 24, y: y + 8, 'font-size': 20, 'font-weight': 'bold', fill: color, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, nameOf(d, true)));
+  }
+}
+
+/* ===== けんばん ===== */
+function buildKeyboard(){
+  const kb = $('kb'); kb.innerHTML = '';
+  for (let i = 0; i < 7; i++){
+    const k = document.createElement('div');
+    k.className = 'wk' + (cfg.label ? '' : ' nolab');
+    k.dataset.l = i;
+    k.innerHTML = `<span>${NAMES[cfg.names][i]}</span>`;
+    k.addEventListener('pointerdown', e => { e.preventDefault(); answer(i, k); });
+    kb.appendChild(k);
+  }
+  [1, 2, 4, 5, 6].forEach(i => { const b = document.createElement('div'); b.className = 'bk'; b.style.left = `calc(${i * 100 / 7}% - 4.5%)`; kb.appendChild(b); });
+}
+
+/* ===== 出題 ===== */
+const Q = { mode: 'practice', clef: 'treble', d: 0, locked: false, hint: false, combo: 0, n: 0, correct: 0, t0: 0, last: null, timer: null, misses: [] };
+function pool(){
+  const clefs = cfg.clef === 'mix' ? ['treble', 'bass'] : [cfg.clef];
+  const list = [];
+  clefs.forEach(cl => { const [lo, hi] = CLEF[cl][cfg.range]; for (let d = lo; d <= hi; d++) list.push([cl, d]); });
+  return list;
+}
+function pick(){
+  let list = pool();
+  if (Q.mode === 'weak'){
+    const w = list.filter(([cl, d]) => { const s = stats[key(cl, d)]; return s && (s.w > 1 || s.ng > s.ok); });
+    if (!w.length) return null;
+    list = w;
+  }
+  if (list.length > 1 && Q.last) list = list.filter(([cl, d]) => key(cl, d) !== Q.last);
+  const ws = list.map(([cl, d]) => { const s = stats[key(cl, d)]; return s ? s.w : 1; });
+  let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++){ r -= ws[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+function next(){
+  clearTimeout(Q.timer);
+  $('card').className = 'card'; $('feedback').innerHTML = ''; $('nextBtn').classList.add('hidden');
+  document.querySelectorAll('.wk').forEach(k => k.classList.remove('ok', 'ng'));
+  Q.hint = false; Q.locked = false;
+  if (Q.mode === 'challenge' && Q.n >= 10) return finish();
+  const p = pick();
+  if (!p){
+    $('staff').innerHTML = '';
+    $('feedback').innerHTML = '<span class="ok">にがての おんぷは ありません!🎉<br><small>れんしゅうで たくさん とこう</small></span>';
+    Q.locked = true; return;
+  }
+  [Q.clef, Q.d] = p; Q.last = key(Q.clef, Q.d);
+  drawStaff(Q.clef, Q.d);
+  updateStatus();
+}
+function updateStatus(){
+  if (Q.mode === 'challenge') $('progress').textContent = `${Math.min(Q.n + 1, 10)} / 10もん  ⏱ ${((Date.now() - Q.t0) / 1000).toFixed(0)}びょう`;
+  else if (Q.mode === 'weak') $('progress').textContent = 'にがての おんぷを れんしゅう';
+  else $('progress').textContent = `せいかい ${Q.correct} / ${Q.n}`;
+  $('combo').textContent = Q.combo >= 3 ? `🔥 ${Q.combo} れんぞく!` : '';
+}
+function answer(l, el){
+  if (Q.locked){ play(nearest(l)); return; }
+  Q.locked = true;
+  const right = letterOf(Q.d), s = st(key(Q.clef, Q.d));
+  Q.n++;
+  touchStreak();
+  if (l === right){
+    s.ok++; s.w = Math.max(1, s.w - 1);
+    Q.correct++; Q.combo++;
+    el.classList.add('ok'); $('card').className = 'card ok';
+    play(Q.d);
+    drawStaff(Q.clef, Q.d, { state: 'ok', reveal: true });
+    $('feedback').innerHTML = `<span class="ok">⭕ せいかい!</span>`;
+    Q.timer = setTimeout(next, Q.mode === 'challenge' ? 600 : 900);
+  } else {
+    s.ng++; s.w = Math.min(8, s.w + 3);
+    Q.combo = 0;
+    if (Q.mode === 'challenge') Q.misses.push([Q.clef, Q.d]);
+    el.classList.add('ng'); $('card').className = 'card ng';
+    document.querySelector(`.wk[data-l="${right}"]`).classList.add('ok');
+    play(nearest(l)); setTimeout(() => play(Q.d), 450);
+    drawStaff(Q.clef, Q.d, { state: 'ng', reveal: true, hint: true });
+    $('feedback').innerHTML = `<span class="ng">❌ ${NAMES[cfg.names][l]} では なくて <u>${NAMES[cfg.names][right]}</u></span>`;
+    if (Q.mode === 'challenge') Q.timer = setTimeout(next, 1600);
+    else $('nextBtn').classList.remove('hidden');
+  }
+  store.set('stats', stats);
+  updateStatus();
+}
+function nearest(l){ // 押した音名を、問題の音に いちばん近い高さで
+  let best = null;
+  for (let o = 1; o <= 7; o++){ const d = dOf(l, o); if (best === null || Math.abs(d - Q.d) < Math.abs(best - Q.d)) best = d; }
+  return best;
+}
+function finish(){
+  Q.locked = true;
+  const sec = Math.round((Date.now() - Q.t0) / 1000), c = Q.correct;
+  const stars = c === 10 ? 3 : c >= 8 ? 2 : c >= 5 ? 1 : 0;
+  const bk = 'best:' + cfg.clef + ':' + cfg.range, best = store.get(bk, null);
+  let rec = '';
+  if (c === 10 && (best === null || sec < best)){ store.set(bk, sec); rec = '<br>🏆 じこベスト こうしん!'; }
+  else if (best !== null) rec = `<br><small>ぜんもん せいかいの ベスト:${best}びょう</small>`;
+  $('resTitle').textContent = c === 10 ? 'パーフェクト!🎉' : c >= 8 ? 'すごい!' : c >= 5 ? 'よくできました' : 'もういちど やってみよう';
+  $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  const miss = Q.misses.length ? `<br><small>まちがえた おんぷ:${[...new Set(Q.misses.map(([cl, d]) => nameOf(d, true)))].join('、')}</small>` : '';
+  $('resText').innerHTML = `10もん中 <b>${c}もん</b> せいかい<br>じかん:${sec}びょう${rec}${miss}`;
+  $('result').classList.add('show');
+}
+function start(){
+  $('result').classList.remove('show');
+  Object.assign(Q, { combo: 0, n: 0, correct: 0, t0: Date.now(), last: null, misses: [] });
+  next();
+}
+
+/* ===== 毎日の れんぞく記録 ===== */
+function today(){ const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+function touchStreak(){
+  const s = store.get('streak', { last: null, days: 0 }), t = today();
+  if (s.last === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  s.days = s.last === yd ? s.days + 1 : 1; s.last = t;
+  store.set('streak', s); showStreak();
+}
+function showStreak(){
+  const s = store.get('streak', { last: null, days: 0 });
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  const alive = s.last === today() || s.last === yd;
+  $('streakDays').textContent = alive && s.days ? `🔥 ${s.days}日 れんぞく` : '';
+}
+
+/* ===== きろく ===== */
+function renderStats(){
+  const b = $('statsBody'); b.innerHTML = '';
+  ['treble', 'bass'].forEach(cl => {
+    const [lo, hi] = CLEF[cl].normal;
+    b.insertAdjacentHTML('beforeend', `<h3>${CLEF[cl].jp}</h3>`);
+    let any = false;
+    for (let d = hi; d >= lo; d--){
+      const s = stats[key(cl, d)]; if (!s || !(s.ok + s.ng)) continue;
+      any = true;
+      const r = s.ok / (s.ok + s.ng), col = r >= .9 ? '#2e9d4a' : r >= .6 ? '#ff9800' : '#e04848';
+      b.insertAdjacentHTML('beforeend', `<div class="srow"><span class="nm">${nameOf(d, true)}</span><span class="barw"><span class="bar" style="display:block;width:${r * 100}%;background:${col}"></span></span><span class="pc">${Math.round(r * 100)}%(${s.ok}/${s.ok + s.ng})</span></div>`);
+    }
+    if (!any) b.insertAdjacentHTML('beforeend', '<div class="small">まだ きろくが ありません</div>');
+  });
+}
+
+/* ===== 画面操作 ===== */
+function seg(id, cb){
+  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => cb(b.dataset.v, b)));
+}
+function markSeg(id, v){ $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function saveCfg(){ store.set('cfg', cfg); }
+function setMode(m){
+  Q.mode = m; markSeg('modeSeg', m);
+  const isStats = m === 'stats';
+  $('playArea').classList.toggle('hidden', isStats);
+  $('statsArea').classList.toggle('hidden', !isStats);
+  if (isStats) renderStats(); else start();
+}
+seg('modeSeg', v => { audio(); setMode(v); });
+seg('clefSeg', v => { cfg.clef = v; markSeg('clefSeg', v); saveCfg(); if (Q.mode !== 'stats') start(); });
+seg('rangeSeg', v => { cfg.range = v; markSeg('rangeSeg', v); saveCfg(); if (Q.mode !== 'stats') start(); });
+seg('nameSeg', v => { cfg.names = v; markSeg('nameSeg', v); saveCfg(); buildKeyboard(); if (Q.mode === 'stats') renderStats(); else drawStaff(Q.clef, Q.d); });
+seg('optSeg', (v, b) => {
+  cfg[v] = !cfg[v]; b.classList.toggle('on', cfg[v]); saveCfg();
+  if (v === 'label') buildKeyboard();
+});
+$('hintBtn').onclick = () => {
+  if (Q.locked) return;
+  Q.hint = !Q.hint; drawStaff(Q.clef, Q.d, { hint: Q.hint });
+  $('feedback').innerHTML = Q.hint ? `<span style="color:#e65100;font-size:17px">💡 ${CLEF[Q.clef].mark.text}。そこから 線と あいだを かぞえよう</span>` : '';
+};
+$('replayBtn').onclick = () => { const s = cfg.sound; cfg.sound = true; play(Q.d); cfg.sound = s; };
+$('nextBtn').onclick = next;
+$('againBtn').onclick = start;
+$('closeBtn').onclick = () => { $('result').classList.remove('show'); setMode('practice'); };
+$('resetBtn').onclick = () => { if (confirm('きろくを ぜんぶ けしますか?')){ stats = {}; store.set('stats', stats); renderStats(); } };
+document.addEventListener('keydown', e => {
+  const m = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 }[e.key.toLowerCase()];
+  if (m !== undefined && Q.mode !== 'stats') answer(m, document.querySelector(`.wk[data-l="${m}"]`));
+  if ((e.key === 'Enter' || e.key === ' ') && !$('nextBtn').classList.contains('hidden')){ e.preventDefault(); next(); }
+});
+setInterval(() => { if (Q.mode === 'challenge' && !Q.locked) updateStatus(); }, 1000);
+
+/* ===== 起動 ===== */
+markSeg('clefSeg', cfg.clef); markSeg('rangeSeg', cfg.range); markSeg('nameSeg', cfg.names);
+$('optSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', !!cfg[b.dataset.v]));
+buildKeyboard(); showStreak();
+(document.fonts ? document.fonts.load('64px "Noto Music"', '\u{1D11E}\u{1D122}') : Promise.resolve()).catch(() => {}).then(() => setMode('practice'));
+</script>
+</body>
+</html>
